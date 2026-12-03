@@ -105,6 +105,9 @@ export function FineTunePage() {
     </table></div> : <p className="section-description output-muted">Evaluation running — results coming soon.</p>}
     <p className="section-description">Both base models pick tools but never fill the arguments exactly right; after fine-tuning Qwen gets 28.6% of calls exactly right and Llama learns the format. The fine-tuned models call tools too eagerly where my hand-written coach asks one question at a time. On my Week 4 summary benchmark, base Qwen changes numbers in 43% of summaries; after fine-tuning only 3%. Llama loses 7 points there, the usual cost of a narrow fine-tune. All runs: GGUF q4_k_m in Ollama on an Apple M4, temperature 0.</p>
 
+    <h3 className="ft-h3">Demo</h3>
+    <figure className="ft-demo"><img src="./finetune/demo.gif" alt="FitKoç app: a calorie question triggers kalori_hesapla, then a dairy-free meal plan triggers beslenme_plani_olustur" loading="lazy" /><figcaption className="output-muted">The app running the fine-tuned Qwen in Ollama on my laptop: calorie calculation, then a dairy-free meal plan from the database.</figcaption></figure>
+
     <h3 className="ft-h3">Try it</h3>
     <LiveChat />
     <div className="project-links">
