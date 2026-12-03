@@ -13,12 +13,12 @@ export const results: Row[] = [
   { model: 'Llama-3.2-3B + LoRA', ft: true, tool: 52.4, args: 9.5, lenient: 38.1, unnecessary: '28 / 79', missed: '3 / 21', invented: '7 / 46', format: 11, bench: 51.3 },
 ];
 // 25 balanced scenarios (AI-written, evaluation only) + end-to-end check with the model's own call
-type Scen = { model: string; ft: boolean; tool: number; missed: string; unnecessary: string; asks: string; e2e: string };
+type Scen = { model: string; ft: boolean; tool: number; missed: string; unnecessary: string; asks: string; ran: string; met: string };
 export const scenarios: Scen[] = [
-  { model: 'Qwen3-4B', ft: false, tool: 27.3, missed: '8 / 11', unnecessary: '0 / 14', asks: '7 / 8', e2e: '3 / 11' },
-  { model: 'Qwen3-4B + LoRA', ft: true, tool: 90.9, missed: '1 / 11', unnecessary: '2 / 14', asks: '4 / 8', e2e: '10 / 11' },
-  { model: 'Llama-3.2-3B', ft: false, tool: 36.4, missed: '2 / 11', unnecessary: '11 / 14', asks: '0 / 8', e2e: '3 / 11' },
-  { model: 'Llama-3.2-3B + LoRA', ft: true, tool: 81.8, missed: '0 / 11', unnecessary: '5 / 14', asks: '1 / 8', e2e: '8 / 11' },
+  { model: 'Qwen3-4B', ft: false, tool: 27.3, missed: '8 / 11', unnecessary: '0 / 14', asks: '8 / 8', ran: '3 / 11', met: '2 / 11' },
+  { model: 'Qwen3-4B + LoRA', ft: true, tool: 90.9, missed: '1 / 11', unnecessary: '2 / 14', asks: '6 / 8', ran: '10 / 11', met: '6 / 11' },
+  { model: 'Llama-3.2-3B', ft: false, tool: 36.4, missed: '2 / 11', unnecessary: '11 / 14', asks: '0 / 8', ran: '3 / 11', met: '2 / 11' },
+  { model: 'Llama-3.2-3B + LoRA', ft: true, tool: 81.8, missed: '0 / 11', unnecessary: '5 / 14', asks: '3 / 8', ran: '8 / 11', met: '4 / 11' },
 ];
 
 const runs = [
@@ -112,12 +112,12 @@ export function FineTunePage() {
       <thead><tr><th>model</th><th>right tool</th><th>right args (strict)</th><th>right args (lenient)</th><th>unnecessary calls</th><th>missed calls</th><th>calls with invented values</th><th>format errors</th><th>Week 4 summary benchmark</th></tr></thead>
       <tbody>{results.map(r => <tr key={r.model}><td>{r.model}{r.ft && <span className="benchmark-open">fine-tuned</span>}</td><td>{r.tool ?? '–'}%</td><td>{r.args ?? '–'}%</td><td>{r.lenient ?? '–'}%</td><td>{r.unnecessary}</td><td>{r.missed}</td><td>{r.invented}</td><td>{r.format ?? '–'}</td><td>{r.bench ?? '–'}%</td></tr>)}</tbody>
     </table></div> : <p className="section-description output-muted">Evaluation running — results coming soon.</p>}
-    <p className="section-description">The hand-written set is unbalanced (14 of 21 tool turns use one tool), so every tool also gets the same balanced scenarios: info missing, info complete, only the required field. In the end-to-end check the model's own call is run with the real tool code and the final answer is checked.</p>
+    <p className="section-description">The hand-written set is unbalanced (14 of 21 tool turns use one tool), so every tool also gets the same balanced scenarios: info missing, info complete, only the required field. In the end-to-end check the model's own call is run with the real tool code. "Tool ran + text" only says it worked; "request met" also needs the right tool, the user's own values, nothing invented, and a mention when the nutrition plan is more than 10% off the asked calories.</p>
     <div className="benchmark-table-wrap"><table className="benchmark-table">
-      <thead><tr><th>model</th><th>right tool (11 calls)</th><th>missed calls</th><th>unnecessary calls</th><th>asks when info is missing</th><th>end-to-end OK</th></tr></thead>
-      <tbody>{scenarios.map(r => <tr key={r.model}><td>{r.model}{r.ft && <span className="benchmark-open">fine-tuned</span>}</td><td>{r.tool}%</td><td>{r.missed}</td><td>{r.unnecessary}</td><td>{r.asks}</td><td>{r.e2e}</td></tr>)}</tbody>
+      <thead><tr><th>model</th><th>right tool (11 calls)</th><th>missed calls</th><th>unnecessary calls</th><th>asks for the missing info</th><th>end-to-end: tool ran + text</th><th>end-to-end: request met</th></tr></thead>
+      <tbody>{scenarios.map(r => <tr key={r.model}><td>{r.model}{r.ft && <span className="benchmark-open">fine-tuned</span>}</td><td>{r.tool}%</td><td>{r.missed}</td><td>{r.unnecessary}</td><td>{r.asks}</td><td>{r.ran}</td><td>{r.met}</td></tr>)}</tbody>
     </table></div>
-    <p className="section-description">Scorer v2: schema ranges are checked, text answers are not graded automatically, and calls with values nobody gave are counted. Base Qwen is careful but asks again even when everything is given, so it misses most calls. After fine-tuning Qwen makes the call when the info is there (10 of 11 end-to-end runs work) but calls too early when info is missing and invents the gap: 30 of its 32 unnecessary calls are where my coach would ask a question. The training data has too few questions (45 of 510 coach turns); that is the v4 data plan, not trained yet. On my Week 4 summary benchmark, base Qwen changes numbers in 43% of summaries; after fine-tuning only 3%. Llama loses 7 points there, the usual cost of a narrow fine-tune. All runs: GGUF q4_k_m in Ollama on an Apple M4, temperature 0.</p>
+    <p className="section-description">Scorer v2: schema ranges are checked, text answers are not graded automatically, and calls with values nobody gave are counted. Base Qwen is careful but asks again even when everything is given, so it misses most calls. After fine-tuning Qwen makes the call when the info is there (10 of 11 end-to-end runs work, 6 of 11 fully meet the request) but calls too early when info is missing and invents the gap: 31 of its 32 unnecessary calls are where my coach would ask a question. The training data has too few questions (45 of 510 coach turns); that is the v4 data plan, not trained yet. On my Week 4 summary benchmark, base Qwen changes numbers in 43% of summaries; after fine-tuning only 3%. Llama loses 7 points there, the usual cost of a narrow fine-tune. All runs: GGUF q4_k_m in Ollama on an Apple M4, temperature 0.</p>
 
     <h3 className="ft-h3">Try it</h3>
     <LiveChat />
