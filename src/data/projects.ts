@@ -4,7 +4,7 @@ export interface Project { id: string; name: string; shortDescription: string; d
 export const projects: Project[] = [
   {
     id: 'fitkoc',
-    name: 'FitKoç — fine-tuned Turkish gym coach',
+    name: 'FitCoach — fine-tuned Turkish gym coach',
     shortDescription: 'Qwen3-4B fine-tuned with LoRA to plan workouts and meals in casual Turkish by calling real tools.',
     description: 'A Turkish gym and nutrition assistant that runs on my own fine-tuned model. I wrote 30 conversations by hand, generated 277 synthetic ones with real tool results, fine-tuned Qwen3-4B-Instruct with Unsloth on a free Colab T4, and compared base vs fine-tuned on tool calling and on my Week 4 summary benchmark. The app (React + FastAPI) runs the model with Ollama and executes the tools on a SQLite database.',
     technologies: ['Unsloth', 'LoRA', 'Qwen3', 'Ollama', 'FastAPI', 'React', 'SQLite'],

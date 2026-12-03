@@ -77,7 +77,7 @@ function LiveChat() {
     } finally { setBusy(false); }
   }
   return <div className="ft-chat">
-    <span className="section-command"><span className="green-text">●</span> live — FitKoç running on my laptop</span>
+    <span className="section-command"><span className="green-text">●</span> live — FitCoach running on my laptop</span>
     <div className="ft-chat-log">{turns.map((t, i) => <div key={i}>
       <p><span className="green-text">you $</span> {t.q}</p>
       {t.trace?.map((x, j) => <p key={j} className="output-muted">↳ {x.tool} {JSON.stringify(x.arguments)}</p>)}
@@ -97,7 +97,7 @@ export function FineTunePage() {
   return <main id="main" className="section-container content-section benchmark-page">
     <a className="benchmark-back" href="#home">← back to portfolio</a>
     <span className="section-command"><span className="green-text">~ $</span> cat fine-tune.md</span>
-    <h2>FitKoç: fine-tuning a Turkish gym coach<span className="green-text">.</span></h2>
+    <h2>FitCoach: fine-tuning a Turkish gym coach<span className="green-text">.</span></h2>
     <p className="section-description">I fine-tuned Qwen3-4B-Instruct with LoRA (Unsloth, free Colab T4) to work as a casual Turkish gym and nutrition coach that calls four real tools: exercise search, workout program, calorie calculator and meal plan. It asks for missing information first, answers small talk without tools and sends injury questions to a doctor.</p>
     <div className="project-links ft-top-links">
       {liveApp
