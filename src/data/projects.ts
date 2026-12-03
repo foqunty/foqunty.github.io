@@ -3,6 +3,24 @@ export interface Project { id: string; name: string; shortDescription: string; d
 // Projects shown on the site.
 export const projects: Project[] = [
   {
+    id: 'fitkoc',
+    name: 'FitKoç — fine-tuned Turkish gym coach',
+    shortDescription: 'Qwen3-4B fine-tuned with LoRA to plan workouts and meals in casual Turkish by calling real tools.',
+    description: 'A Turkish gym and nutrition assistant that runs on my own fine-tuned model. I wrote 30 conversations by hand, generated 277 synthetic ones with real tool results, fine-tuned Qwen3-4B-Instruct with Unsloth on a free Colab T4, and compared base vs fine-tuned on tool calling and on my Week 4 summary benchmark. The app (React + FastAPI) runs the model with Ollama and executes the tools on a SQLite database.',
+    technologies: ['Unsloth', 'LoRA', 'Qwen3', 'Ollama', 'FastAPI', 'React', 'SQLite'],
+    category: 'AI / FINE-TUNING',
+    githubUrl: 'https://github.com/foqunty/fitkoc-finetune',
+    demoUrl: 'https://foqunty.github.io/#/fine-tune',
+    releaseDate: '2026',
+    problem: 'Small models guess numbers; I wanted one that asks, calls the right tool and answers like a real coach.',
+    features: [
+      '4 tools: exercise search, workout program, calorie calculator, meal plan',
+      '30 hand-written + 277 synthetic conversations, 50 reviewed by hand',
+      'Found and fixed two training bugs (packing, chat-template think block) across three runs',
+      'Full stack app: React UI → FastAPI → fine-tuned model in Ollama ↔ SQLite tools',
+    ],
+  },
+  {
     id: 'turkish-summary-benchmark',
     name: 'Turkish Summary Hallucination Benchmark',
     shortDescription: 'Do LLMs keep the numbers, dates and names when they summarize Turkish text? 150 questions, 11 models.',

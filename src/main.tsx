@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUpRight, Check, ChevronRight, Command, Copy, FileCode2,
 import { projects, type Project } from './data/projects';
 import { profile } from './data/profile';
 import { BenchmarkPage } from './Benchmark';
+import { FineTunePage } from './FineTune';
 import './style.css';
 
 const commands = ['help', 'whoami', 'about', 'skills', 'projects', 'github', 'email', 'pwd', 'clear'];
@@ -11,6 +12,7 @@ type Kind = 'help' | 'whoami' | 'about' | 'skills' | 'projects' | 'github' | 'em
 type Entry = { id: number; command: string; kind: Kind };
 const navigation = [{ id: 'home', label: '~/home' }, { id: 'about', label: 'about' }, { id: 'skills', label: 'skills' }, { id: 'projects', label: 'projects' }];
 const isBenchmarkRoute = () => window.location.hash.startsWith('#/benchmark');
+const isFineTuneRoute = () => window.location.hash.startsWith('#/fine-tune');
 
 function Prompt({ compact = false }: { compact?: boolean }) {
   return <span className="prompt" aria-hidden="true"><span>{compact ? '~' : 'foqunty@portfolio'}</span>{!compact && <span className="prompt-path">:~</span>}<span className="prompt-dollar">$</span></span>;
@@ -105,13 +107,14 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState('home');
   const [benchmark, setBenchmark] = useState(isBenchmarkRoute);
+  const [fineTune, setFineTune] = useState(isFineTuneRoute);
   useEffect(() => {
-    const onHash = () => { const next = isBenchmarkRoute(); setBenchmark(next); if (next) window.scrollTo(0, 0); };
+    const onHash = () => { const next = isBenchmarkRoute(); const ft = isFineTuneRoute(); setBenchmark(next); setFineTune(ft); if (next || ft) window.scrollTo(0, 0); };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
   useEffect(() => {
-    if (benchmark) return;
+    if (benchmark || fineTune) return;
     const target = window.location.hash.slice(1);
     if (target) document.getElementById(target)?.scrollIntoView();
     const observer = new IntersectionObserver(records => {
@@ -120,12 +123,12 @@ function App() {
     }, { rootMargin: '-15% 0px -55% 0px', threshold: [0, .1, .3] });
     for (const item of navigation) { const element = document.getElementById(item.id); if (element) observer.observe(element); }
     return () => observer.disconnect();
-  }, [benchmark]);
-  const navLinks = (location: string) => [...navigation.map(item => <a href={`#${item.id}`} key={`${location}-${item.id}`} className={!benchmark && active === item.id ? 'active' : ''} aria-current={!benchmark && active === item.id ? 'location' : undefined} onClick={() => { setActive(item.id); setMenuOpen(false); }}>{item.label}</a>), <a href="#/benchmark" key={`${location}-benchmark`} className={benchmark ? 'active' : ''} aria-current={benchmark ? 'page' : undefined} onClick={() => setMenuOpen(false)}>benchmark</a>];
+  }, [benchmark, fineTune]);
+  const navLinks = (location: string) => [...navigation.map(item => <a href={`#${item.id}`} key={`${location}-${item.id}`} className={!benchmark && !fineTune && active === item.id ? 'active' : ''} aria-current={!benchmark && !fineTune && active === item.id ? 'location' : undefined} onClick={() => { setActive(item.id); setMenuOpen(false); }}>{item.label}</a>), <a href="#/benchmark" key={`${location}-benchmark`} className={benchmark ? 'active' : ''} aria-current={benchmark ? 'page' : undefined} onClick={() => setMenuOpen(false)}>benchmark</a>, <a href="#/fine-tune" key={`${location}-fine-tune`} className={fineTune ? 'active' : ''} aria-current={fineTune ? 'page' : undefined} onClick={() => setMenuOpen(false)}>fine-tune</a>];
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="site-header"><div className="header-inner"><a className="brand" href="#home" aria-label="FOQUNTY home"><span className="brand-mark"><Terminal size={19} strokeWidth={2.4} /></span><span>foqunty<span className="green-text">_</span></span></a><nav className="desktop-nav" aria-label="Main navigation">{navLinks('desktop')}</nav><div className="header-links"><a className="header-github" href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Github size={16} /><span>GitHub</span><ArrowUpRight size={14} /></a><a className="header-github" href={profile.huggingface} target="_blank" rel="noopener noreferrer" aria-label="Hugging Face"><span className="hf-icon" aria-hidden="true">🤗</span><span>Hugging Face</span><ArrowUpRight size={14} /></a><a className="header-github" href={`mailto:${profile.email}`} aria-label="E-mail"><Mail size={16} /><span>Mail</span></a></div><button className="menu-toggle" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} aria-controls="mobile-menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Command size={20} />}</button></div>{menuOpen && <nav id="mobile-menu" className="mobile-menu" aria-label="Mobile navigation" onKeyDown={event => { if (event.key === 'Escape') { setMenuOpen(false); document.querySelector<HTMLButtonElement>('.menu-toggle')?.focus(); } }}>{navLinks('mobile')}</nav>}</header>
-    {benchmark ? <BenchmarkPage /> : <main id="main">
+    {benchmark ? <BenchmarkPage /> : fineTune ? <FineTunePage /> : <main id="main">
       <section className="hero section-container" id="home"><div className="hero-copy"><span className="session-label"><span className="green-dot" /> PERSONAL PORTFOLIO <span className="label-divider">/</span> v2.0</span><div className="hero-command"><Prompt /><span>whoami</span></div><h1>Sedat<br /><span>Çoban<span className="name-period">.</span></span><span className="hero-cursor" aria-hidden="true">_</span></h1><p className="role-label"><span aria-hidden="true">↳</span> {profile.role}</p><p className="hero-description">{profile.intro}<br /><span>Code, curiosity, and a growing interest in cybersecurity.</span></p><div className="hero-actions"><a className="primary-button" href="#projects"><Folder size={16} /> Explore projects <ArrowUpRight size={16} /></a><a className="secondary-button" href="#about">cat about.txt <ArrowDown size={15} /></a></div>{projects[0] && <div className="hero-project"><span className="hero-project-label">LATEST PROJECT</span><strong>{projects[0].name}</strong><p>{projects[0].shortDescription}</p><div className="hero-project-links">{projects[0].demoUrl && <a href={projects[0].demoUrl} target="_blank" rel="noopener noreferrer">Live app <ArrowUpRight size={13} /></a>}{projects[0].githubUrl && <a href={projects[0].githubUrl} target="_blank" rel="noopener noreferrer">Source <ArrowUpRight size={13} /></a>}</div></div>}<div className="hero-meta"><span><span className="meta-square" /> ALWAYS LEARNING</span><span className="hero-shortcut">press <kbd>/</kbd> to use the terminal</span></div></div><div className="hero-terminal"><InteractiveTerminal /><span className="terminal-caption"><span>01 / THE INTERACTIVE PART</span><span>Go ahead. Try a command.</span></span></div></section>
       <div className="stack-strip"><div className="section-container stack-inner"><span className="stack-label">CURRENT TOOLKIT</span>{['C++', 'C#', 'Python', 'Linux'].map(name => <span className="stack-item" key={name}><span className="stack-plus">+</span> {name}</span>)}<span className="stack-interest"><Shield size={14} /> cybersecurity<span className="stack-learning"> / exploring</span></span></div></div>
       <section className="section-container content-section about-section" id="about"><SectionHeading command="cat about.txt" title="A little context" count="01" /><div className="about-grid"><div className="about-statement">Curiosity first.<br />Code follows<span className="green-text">.</span></div><div className="about-copy"><p>{profile.bio}</p><p>This is my space to share what I choose to build and the things I learn along the way. Still learning. Still figuring things out. Always moving forward.</p><a href={profile.github} target="_blank" rel="noopener noreferrer">Find me on GitHub <ArrowUpRight size={15} /></a></div></div></section>

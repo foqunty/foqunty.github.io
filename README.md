@@ -6,6 +6,7 @@ It looks like a terminal because I like working in one. You can type commands li
 
 ## Projects
 
+- **FitKoç**: a Turkish gym coach that runs on my own fine-tuned Qwen3-4B and calls real tools. [Page](https://foqunty.github.io/#/fine-tune) · [Training](https://github.com/foqunty/fitkoc-finetune) · [App](https://github.com/foqunty/fitkoc-app)
 - **Turkish Summary Hallucination Benchmark**: tests whether 10 LLMs keep numbers, dates and names when summarizing Turkish text. [Source](https://github.com/foqunty/turkce-ozet-halusinasyon-benchmark)
 - **Pomodoro App**: a focus timer I built with React and TypeScript. [Live app](https://pomodoro-app-iota-gules.vercel.app/) · [Source](https://github.com/foqunty/Pomodoro-app)
 
