@@ -8,7 +8,8 @@ type Row = { model: string; ft: boolean; bench: number | null; tool: number | nu
 // scorer v2, hand-written test set with tool results recomputed by the current tool code
 export const results: Row[] = [
   { model: 'Qwen3-4B', ft: false, tool: 71.4, args: 0, lenient: 42.9, unnecessary: '5 / 79', missed: '6 / 21', invented: '16 / 20', format: 0, bench: 2.0 },
-  { model: 'Qwen3-4B + LoRA', ft: true, tool: 57.1, args: 28.6, lenient: 42.9, unnecessary: '32 / 79', missed: '4 / 21', invented: '19 / 49', format: 2, bench: 15.3 },
+  { model: 'Qwen3-4B + LoRA (v3)', ft: true, tool: 57.1, args: 28.6, lenient: 42.9, unnecessary: '32 / 79', missed: '4 / 21', invented: '19 / 49', format: 2, bench: 15.3 },
+  { model: 'Qwen3-4B + LoRA (v4)', ft: true, tool: 71.4, args: 33.3, lenient: 47.6, unnecessary: '26 / 79', missed: '3 / 21', invented: '16 / 44', format: 1, bench: null },
   { model: 'Llama-3.2-3B', ft: false, tool: 4.8, args: 0, lenient: 4.8, unnecessary: '37 / 79', missed: '8 / 21', invented: '24 / 50', format: 38, bench: 58.7 },
   { model: 'Llama-3.2-3B + LoRA', ft: true, tool: 52.4, args: 9.5, lenient: 38.1, unnecessary: '28 / 79', missed: '3 / 21', invented: '7 / 46', format: 11, bench: 51.3 },
 ];
@@ -16,7 +17,8 @@ export const results: Row[] = [
 type Scen = { model: string; ft: boolean; tool: number; missed: string; unnecessary: string; asks: string; ran: string; met: string };
 export const scenarios: Scen[] = [
   { model: 'Qwen3-4B', ft: false, tool: 27.3, missed: '8 / 11', unnecessary: '0 / 14', asks: '8 / 8', ran: '3 / 11', met: '2 / 11' },
-  { model: 'Qwen3-4B + LoRA', ft: true, tool: 90.9, missed: '1 / 11', unnecessary: '2 / 14', asks: '6 / 8', ran: '10 / 11', met: '6 / 11' },
+  { model: 'Qwen3-4B + LoRA (v3)', ft: true, tool: 90.9, missed: '1 / 11', unnecessary: '2 / 14', asks: '6 / 8', ran: '10 / 11', met: '6 / 11' },
+  { model: 'Qwen3-4B + LoRA (v4)', ft: true, tool: 81.8, missed: '2 / 11', unnecessary: '2 / 14', asks: '6 / 8', ran: '9 / 11', met: '7 / 11' },
   { model: 'Llama-3.2-3B', ft: false, tool: 36.4, missed: '2 / 11', unnecessary: '11 / 14', asks: '0 / 8', ran: '3 / 11', met: '1 / 11' },
   { model: 'Llama-3.2-3B + LoRA', ft: true, tool: 81.8, missed: '0 / 11', unnecessary: '5 / 14', asks: '3 / 8', ran: '8 / 11', met: '4 / 11' },
 ];
@@ -25,6 +27,7 @@ const runs = [
   { name: 'v1', change: 'packing on, 3 epochs', note: 'called tools on almost everything (57 of 79 turns that need no tool)' },
   { name: 'v2', change: 'packing off, 2 epochs', note: 'still over-calling (53 of 79): the chat template was the real cause' },
   { name: 'v3', change: 'empty <think> block removed from training text', note: 'small talk and injury questions answered in text again; tool calls kept' },
+  { name: 'v4', change: '14 calculate+plan calls made sequential, 84 ask-first and text-only conversations, app system prompt', note: 'unnecessary calls 32 → 26 of 79 (base 5), right tool 57 → 71%, 8 of 8 kept on complete info; asks for optional info too often' },
   { name: 'Llama', change: 'second model family, parallel calls split into single calls', note: 'learned the tool format (schema errors 40 → 11) but lost 7 points on the summary benchmark' },
 ];
 
@@ -33,7 +36,7 @@ const links = {
   app: 'https://github.com/foqunty/fitkoc-app',
   data: 'https://huggingface.co/datasets/foqunty/fitkoc-tool-calling-tr',
   lora: 'https://huggingface.co/foqunty/fitkoc-qwen-lora',
-  gguf: 'https://huggingface.co/foqunty/fitkoc-qwen-gguf',
+  gguf: 'https://huggingface.co/foqunty/fitkoc-qwen-v4-gguf',
   video: '',
 };
 
@@ -120,14 +123,14 @@ export function FineTunePage() {
     <h3 className="ft-h3">Base vs fine-tuned</h3>
     {results.length ? <div className="benchmark-table-wrap"><table className="benchmark-table">
       <thead><tr><th>model</th><th>right tool</th><th>right args (strict)</th><th>right args (lenient)</th><th>unnecessary calls</th><th>missed calls</th><th>calls with invented values</th><th>format errors</th><th>Week 4 summary benchmark</th></tr></thead>
-      <tbody>{results.map(r => <tr key={r.model}><td>{r.model}{r.ft && <span className="benchmark-open">fine-tuned</span>}</td><td>{r.tool ?? '–'}%</td><td>{r.args ?? '–'}%</td><td>{r.lenient ?? '–'}%</td><td>{r.unnecessary}</td><td>{r.missed}</td><td>{r.invented}</td><td>{r.format ?? '–'}</td><td>{r.bench ?? '–'}%</td></tr>)}</tbody>
+      <tbody>{results.map(r => <tr key={r.model}><td>{r.model}{r.ft && <span className="benchmark-open">fine-tuned</span>}</td><td>{r.tool ?? '–'}%</td><td>{r.args ?? '–'}%</td><td>{r.lenient ?? '–'}%</td><td>{r.unnecessary}</td><td>{r.missed}</td><td>{r.invented}</td><td>{r.format ?? '–'}</td><td>{r.bench == null ? 'not run' : r.bench + '%'}</td></tr>)}</tbody>
     </table></div> : <p className="section-description output-muted">Evaluation running — results coming soon.</p>}
     <p className="section-description">The hand-written set is unbalanced (14 of 21 tool turns use one tool), so every tool also gets the same balanced scenarios: info missing, info complete, only the required field. In the end-to-end check the model's own call is run with the real tool code. "Tool ran + text" only says it worked; "request met" also needs the right tool, the user's own values, nothing invented, an answer that names something from the tool result with calories and grams in the right place, and a mention when the nutrition plan is more than 10% off the asked calories.</p>
     <div className="benchmark-table-wrap"><table className="benchmark-table">
       <thead><tr><th>model</th><th>right tool (11 calls)</th><th>missed calls</th><th>unnecessary calls</th><th>asks for the missing info</th><th>end-to-end: tool ran + text</th><th>end-to-end: request met</th></tr></thead>
       <tbody>{scenarios.map(r => <tr key={r.model}><td>{r.model}{r.ft && <span className="benchmark-open">fine-tuned</span>}</td><td>{r.tool}%</td><td>{r.missed}</td><td>{r.unnecessary}</td><td>{r.asks}</td><td>{r.ran}</td><td>{r.met}</td></tr>)}</tbody>
     </table></div>
-    <p className="section-description">In short: when all the info is given, base Qwen picks the right tool in 3 of 8 scenarios and the fine-tuned model in 8 of 8; the price is 32 unnecessary calls on 79 text turns (base 5). Scorer v2.2: schema ranges are checked, text answers are not graded automatically, and calls with values nobody gave are counted. Base Qwen is careful but asks again even when everything is given, so it misses most calls. After fine-tuning Qwen makes the call when the info is there (10 of 11 end-to-end runs work, 6 of 11 fully meet the request) but calls too early when info is missing and invents the gap: 31 of its 32 unnecessary calls are where my coach would ask a question. The training data has too few questions (45 of 510 coach turns); that is the v4 data plan, not trained yet. On my Week 4 summary benchmark, base Qwen changes numbers in 43% of summaries; after fine-tuning only 3%. Llama loses 7 points there, the usual cost of a narrow fine-tune. All runs: GGUF q4_k_m in Ollama on an Apple M4, temperature 0.</p>
+    <p className="section-description">In short: when all the info is given, base Qwen picks the right tool in 3 of 8 scenarios and the fine-tuned model in 8 of 8; the price is 32 unnecessary calls on 79 text turns (base 5). Scorer v2.2: schema ranges are checked, text answers are not graded automatically, and calls with values nobody gave are counted. Base Qwen is careful but asks again even when everything is given, so it misses most calls. After fine-tuning Qwen makes the call when the info is there (10 of 11 end-to-end runs work, 6 of 11 fully meet the request) but calls too early when info is missing and invents the gap: 31 of its 32 unnecessary calls are where my coach would ask a question. The training data had too few questions (45 of 510 coach turns). v4 adds 84 ask-first and text-only conversations: unnecessary calls go from 32 to 26 of 79 and the right tool from 57% to 71%, with 8 of 8 kept on complete info and 7 of 11 requests met. A step, not a fix: base Qwen makes 5. The live app runs v4. On my Week 4 summary benchmark, base Qwen changes numbers in 43% of summaries; after fine-tuning only 3%. Llama loses 7 points there, the usual cost of a narrow fine-tune. All runs: GGUF q4_k_m in Ollama on an Apple M4, temperature 0.</p>
 
     <h3 className="ft-h3">Try it</h3>
     <LiveChat />
