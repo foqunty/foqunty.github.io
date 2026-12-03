@@ -93,12 +93,16 @@ function LiveChat() {
 }
 
 export function FineTunePage() {
+  const liveApp = useLiveApi();
   return <main id="main" className="section-container content-section benchmark-page">
     <a className="benchmark-back" href="#home">← back to portfolio</a>
     <span className="section-command"><span className="green-text">~ $</span> cat fine-tune.md</span>
     <h2>FitKoç: fine-tuning a Turkish gym coach<span className="green-text">.</span></h2>
     <p className="section-description">I fine-tuned Qwen3-4B-Instruct with LoRA (Unsloth, free Colab T4) to work as a casual Turkish gym and nutrition coach that calls four real tools: exercise search, workout program, calorie calculator and meal plan. It asks for missing information first, answers small talk without tools and sends injury questions to a doctor.</p>
     <div className="project-links ft-top-links">
+      {liveApp
+        ? <a href={liveApp} target="_blank" rel="noopener noreferrer"><span className="green-dot" /> Live app <ArrowUpRight size={14} /></a>
+        : <span className="output-muted">Live app: offline (runs on my laptop)</span>}
       <a href={links.repo} target="_blank" rel="noopener noreferrer"><Github size={14} /> GitHub: data, training, evaluation <ArrowUpRight size={14} /></a>
       <a href={links.app} target="_blank" rel="noopener noreferrer"><Github size={14} /> GitHub: app <ArrowUpRight size={14} /></a>
       <a href={links.lora} target="_blank" rel="noopener noreferrer">🤗 Model <ArrowUpRight size={14} /></a>
