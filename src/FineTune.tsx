@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 
 // Numbers from github.com/foqunty/fitkoc-finetune (results/). Local evaluation with Ollama, GGUF q4_k_m,
@@ -31,16 +31,21 @@ const links = {
 type Msg = { role: 'user' | 'assistant' | 'tool'; content?: string; tool_calls?: unknown[]; name?: string };
 type Trace = { tool: string; arguments: Record<string, unknown> };
 
-// The model runs on my laptop. During demos I open a temporary public link and share
-// https://foqunty.github.io/#/fine-tune?api=<link>; without it the chat shows as offline.
-function apiFromHash() {
-  const q = window.location.hash.split('?')[1];
-  const api = q ? new URLSearchParams(q).get('api') : null;
-  return api && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/i.test(api) ? api : null;
+// The model runs on my laptop. During demos I put the temporary tunnel URL into public/live.json
+// (only I can publish that file); when it is empty the chat shows as offline.
+function useLiveApi() {
+  const [api, setApi] = useState<string | null>(null);
+  useEffect(() => {
+    fetch('./live.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
+      const url = d?.api;
+      setApi(typeof url === 'string' && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/i.test(url) ? url : null);
+    }).catch(() => setApi(null));
+  }, []);
+  return api;
 }
 
 function LiveChat() {
-  const api = apiFromHash();
+  const api = useLiveApi();
   const [history, setHistory] = useState<Msg[]>([]);
   const [turns, setTurns] = useState<{ q: string; a?: string; trace?: Trace[]; err?: string }[]>([]);
   const [input, setInput] = useState('');
