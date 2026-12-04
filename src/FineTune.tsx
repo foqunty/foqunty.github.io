@@ -35,9 +35,9 @@ const links = {
   repo: 'https://github.com/foqunty/fitkoc-finetune',
   app: 'https://github.com/foqunty/fitkoc-app',
   data: 'https://huggingface.co/datasets/foqunty/fitkoc-tool-calling-tr',
-  lora: 'https://huggingface.co/foqunty/fitkoc-qwen-lora',
+  lora: 'https://huggingface.co/foqunty/fitkoc-qwen-v4-lora',
   gguf: 'https://huggingface.co/foqunty/fitkoc-qwen-v4-gguf',
-  video: '',
+  video: 'https://youtu.be/qjAQ2P7TH50',
 };
 
 type Msg = { role: 'user' | 'assistant' | 'tool'; content?: string; tool_calls?: unknown[]; name?: string };
@@ -106,6 +106,7 @@ export function FineTunePage() {
       {liveApp
         ? <a href={liveApp} target="_blank" rel="noopener noreferrer"><span className="green-dot" /> Live app <ArrowUpRight size={14} /></a>
         : <span className="output-muted">Live app: offline (runs on my laptop)</span>}
+      <a href={links.video} target="_blank" rel="noopener noreferrer">▶ Demo video <ArrowUpRight size={14} /></a>
       <a href={links.repo} target="_blank" rel="noopener noreferrer"><Github size={14} /> GitHub: data, training, evaluation <ArrowUpRight size={14} /></a>
       <a href={links.app} target="_blank" rel="noopener noreferrer"><Github size={14} /> GitHub: app <ArrowUpRight size={14} /></a>
       <a href={links.lora} target="_blank" rel="noopener noreferrer">🤗 Model <ArrowUpRight size={14} /></a>
@@ -140,7 +141,7 @@ export function FineTunePage() {
       <a href={links.data} target="_blank" rel="noopener noreferrer">Dataset <ArrowUpRight size={14} /></a>
       <a href={links.lora} target="_blank" rel="noopener noreferrer">LoRA <ArrowUpRight size={14} /></a>
       <a href={links.gguf} target="_blank" rel="noopener noreferrer">GGUF for Ollama <ArrowUpRight size={14} /></a>
-      {links.video && <a href={links.video} target="_blank" rel="noopener noreferrer">Demo video <ArrowUpRight size={14} /></a>}
+      <a href={links.video} target="_blank" rel="noopener noreferrer">Demo video <ArrowUpRight size={14} /></a>
     </div>
   </main>;
 }
