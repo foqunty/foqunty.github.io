@@ -15,3 +15,4 @@
 
 .ft-h3{margin:34px 0 12px;font-size:17px;color:#e7ece8}.ft-chat{border:1px solid var(--border);background:var(--surface);padding:16px;margin:12px 0 20px;display:flex;flex-direction:column;gap:10px}.ft-chat-log{display:flex;flex-direction:column;gap:12px;max-height:420px;overflow:auto}.ft-chat-log p{line-height:1.6;white-space:pre-wrap}.ft-answer{color:#e7ece8;border-left:2px solid var(--green);padding-left:10px}
 .ft-demo{margin:0 0 20px;border:1px solid var(--border)}.ft-demo img{display:block;width:100%;height:auto}.ft-demo figcaption{padding:8px 12px;font-size:12px}
+.agent-office-video{display:block;width:100%;max-width:960px;margin:24px 0;border:1px solid var(--border,#2a2a2a);border-radius:8px;background:#000}

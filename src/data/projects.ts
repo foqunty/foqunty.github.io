@@ -3,6 +3,24 @@ export interface Project { id: string; name: string; shortDescription: string; d
 // Projects shown on the site.
 export const projects: Project[] = [
   {
+    id: 'agent-office',
+    name: 'Agent Office — one secretary, 25 AI agents',
+    shortDescription: 'Give one sentence; a secretary splits it across specialist agents with their own models, and nothing irreversible runs without approval.',
+    description: 'A local office of AI agents. A secretary plans the work, sends each part to the right specialist (mail, calendar, WhatsApp, GitHub, files, budget), runs independent parts in parallel and merges one answer. Agents use 9 model providers including a local Ollama model, connect to MCP servers, load skills and share a SQLite memory. A live isometric office shows who is working, and every step is traced with model, tokens, time and cost.',
+    technologies: ['Python', 'MCP', 'Agent Skills', 'Ollama', 'SQLite', 'Docker'],
+    category: 'AI / AGENTS',
+    githubUrl: 'https://github.com/foqunty/agent-office',
+    demoUrl: 'https://foqunty.github.io/#/agent-office',
+    releaseDate: '2026',
+    problem: 'I wanted one place to hand off everyday work by just saying it, without letting an AI send or delete anything on its own.',
+    features: [
+      'Secretary routes and merges; 25 specialists, each with its own model and fallbacks',
+      'Human approval for every send, delete or run; mail and web text is treated as data',
+      '315-task routing test and a measured model guide (success, latency, cost per task type)',
+      'Runs with one command; works with free keys and Ollama only',
+    ],
+  },
+  {
     id: 'fitkoc',
     name: 'FitCoach — fine-tuned Turkish gym coach',
     shortDescription: 'Qwen3-4B fine-tuned with LoRA to plan workouts and meals in casual Turkish by calling real tools.',
